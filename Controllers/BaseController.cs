@@ -4,7 +4,7 @@ using furkantural_crypt.Models;
 
 namespace furkantural_crypt.Controllers;
 
-public class HomeController(ILogger<HomeController> logger, Services.IEncryptionService encryptionService, Services.ILogService logService) : Controller
+public class BaseController(ILogger<BaseController> logger, Services.IEncryptionService encryptionService, Services.ILogService logService) : Controller
 {
     public IActionResult Index()
     {

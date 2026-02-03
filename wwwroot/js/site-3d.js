@@ -60,21 +60,33 @@ document.addEventListener('DOMContentLoaded', () => {
     const icon = document.getElementById('themeIcon');
     const text = document.querySelector('.toggle-text');
 
+    // Function to set theme UI
+    const setTheme = (themeName) => {
+        html.setAttribute('data-theme', themeName);
+        localStorage.setItem('theme', themeName);
+
+        if (themeName === 'dark') {
+            if (icon) icon.textContent = '🌙';
+            if (text) text.textContent = 'Dark';
+            if (material) material.color.setHex(0x44aa88);
+        } else {
+            if (icon) icon.textContent = '☀️';
+            if (text) text.textContent = 'Light';
+            if (material) material.color.setHex(0x333333);
+        }
+    };
+
+    // Check localStorage on load
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme) {
+        setTheme(savedTheme);
+    } 
+
     if (themeToggle) {
         themeToggle.addEventListener('click', () => {
             const currentTheme = html.getAttribute('data-theme');
             const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-            html.setAttribute('data-theme', newTheme);
-
-            if (newTheme === 'dark') {
-                icon.textContent = '🌙';
-                text.textContent = 'Dark';
-                material.color.setHex(0x44aa88);
-            } else {
-                icon.textContent = '☀️';
-                text.textContent = 'Light';
-                material.color.setHex(0x333333);
-            }
+            setTheme(newTheme);
         });
     }
 

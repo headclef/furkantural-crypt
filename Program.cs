@@ -13,14 +13,14 @@ builder.Services.AddScoped<furkantural_crypt.Services.IEncryptionService, furkan
 builder.Services.AddScoped<furkantural_crypt.Services.ILogService, furkantural_crypt.Services.LogService>();
 builder.Services.AddHttpContextAccessor();
 
-builder.Services.Configure<furkantural_crypt.Models.VersionViewModel>(builder.Configuration.GetSection("VersionConfiguration"));
+builder.Services.Configure<furkantural_crypt.Models.VersionViewModel>(builder.Configuration.GetSection("AppVersion"));
 
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/Home/Error");
+    app.UseExceptionHandler("/Base/Error");
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
@@ -34,6 +34,6 @@ app.UseAuthorization();
 
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}");
+    pattern: "{controller=Base}/{action=Index}/{id?}");
 
 app.Run();
