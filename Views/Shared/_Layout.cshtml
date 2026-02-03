@@ -1,0 +1,64 @@
+﻿@using Microsoft.Extensions.Options
+@inject IOptions<VersionViewModel> versionConfiguration;
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>Furkan Tural</title>
+    <!-- META DATAS -->
+    <meta charset="utf-8" />
+    <meta name="description" content="Website Developer, Backend Developer, Full-Stack Developer, Developer, Website, Backend, Full-Stack" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/furkantural-crypt.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <div id="canvas-container"></div>
+    
+    <!-- CONSENT MODAL -->
+    <div id="consentOverlay" class="consent-overlay">
+        <div class="consent-modal" role="dialog" aria-modal="true" aria-labelledby="consentTitle">
+            <div class="consent-title" id="consentTitle">
+                Küçük bir şey konuşalım 👇
+            </div>
+            <div class="consent-text">
+                Tarayıcına bazı bilgileri kaydetmem gerekli
+                ve bu bilgileri mecburen senden almak zorundayım.
+                <br><br>
+                Ama merak etme; Bu bilgileri temayı (dark/light), form vb.
+                gibi şeyler için kullanacağım. Yani bilgilerin ticari vb.
+                amaçlar ile kullanılmayacak, merak etme.
+            </div>
+            <div class="consent-actions">
+                <button id="consentOk" class="btn-consent btn-consent-primary">Anladım</button>
+                <button id="consentClose" class="btn-consent btn-consent-muted">Kapat</button>
+            </div>
+        </div>
+    </div>
+
+    @await RenderSectionAsync("Styles", required: false)
+    <header class="navbar">
+        <div class="nav-inner">
+            <div class="brand"><a asp-action="Index" asp-controller="Base" style="text-decoration: none;">Furkan<span>Tural</span></a></div>
+
+            <button id="themeToggle" class="theme-toggle-btn" aria-label="Tema değiştir">
+                <span id="themeIcon">🌙</span>
+                <span class="toggle-text">Dark</span>
+            </button>
+        </div>
+    </header>
+    <main>
+        @RenderBody()
+    </main>
+    <footer class="footer">
+        © <span id="year"></span> Furkan Tural — Tüm hakları saklıdır.
+        @versionConfiguration.Value.Version
+    </footer>
+    <!-- Three.js from CDN (Global) -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="~/js/site-3d.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

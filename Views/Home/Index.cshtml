@@ -1,0 +1,99 @@
+﻿@{
+    ViewData["Title"] = "Ana Sayfa";
+}
+
+<div class="content-wrapper">
+    <div class="glass-card">
+        <h1 class="gradient-text">Metin Şifreleme Aracı</h1>
+        <p class="subtitle">Güvenli bir şekilde metinlerinizi şifreleyin veya çözün.</p>
+
+        <div class="input-group">
+            <textarea id="inputText" class="glass-input" placeholder="Metninizi buraya girin..." rows="4"></textarea>
+        </div>
+
+        <div class="button-group">
+            <button id="btnEncrypt" class="btn btn-primary">🔒 Şifrele</button>
+            <button id="btnDecrypt" class="btn btn-secondary">🔓 Şifreyi Çöz</button>
+        </div>
+
+        <div id="resultArea" class="result-area hidden">
+            <h3>Sonuç:</h3>
+            <div class="result-box">
+                <code id="resultText"></code>
+                <button id="copyBtn" class="btn-copy" title="Kopyala">📋</button>
+            </div>
+        </div>
+        
+        <div id="loading" class="loading hidden">
+            <div class="spinner"></div> İşleniyor...
+        </div>
+    </div>
+    
+    <div class="warning-footer">
+        <p>⚠️ <strong>Uyarı:</strong> Sitemiz dışında oluşturulmuş veya farklı kaynaklardan alınmış şifreli metinler, güvenlik anahtarı uyumsuzluğu nedeniyle çözülemeyebilir.</p>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            
+            function handleAction(action) {
+                const text = $('#inputText').val();
+                if (!text.trim()) {
+                    alert("Lütfen bir metin girin.");
+                    return;
+                }
+
+                $('#loading').removeClass('hidden');
+                $('#resultArea').addClass('hidden');
+
+                $.ajax({
+                    url: '/Home/' + action,
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(text),
+                    success: function (response) {
+                        $('#loading').addClass('hidden');
+                        if (response.success) {
+                            $('#resultText').text(response.data || response.message); // Handle specific wrapper props
+                            $('#resultArea').removeClass('hidden');
+                        } else {
+                            alert("Hata: " + (response.errors ? response.errors[0] : response.message));
+                        }
+                    },
+                    error: function () {
+                        $('#loading').addClass('hidden');
+                        alert("İşlem sırasında bir hata oluştu.");
+                    }
+                });
+            }
+
+            $('#btnEncrypt').click(function () { handleAction('Encrypt'); });
+            $('#btnDecrypt').click(function () { handleAction('Decrypt'); });
+
+            $('#copyBtn').click(function() {
+                const text = $('#resultText').text();
+                navigator.clipboard.writeText(text).then(() => {
+                    const original = $(this).text();
+                    $(this).text('✅');
+                    setTimeout(() => $(this).text(original), 2000);
+                });
+            });
+        });
+    </script>
+}
+
+@* Styles moved to site.css for global reusability *@
+<style>
+        .content-wrapper {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 80vh;
+        text-align: center;
+        z-index: 10;
+        position: relative;
+    }
+</style>
