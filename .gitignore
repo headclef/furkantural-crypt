@@ -3,3 +3,65 @@ bin/
 obj/
 .vs/
 *.user
+############################
+# Build results
+############################
+[Bb]in/
+[Oo]bj/
+publish/
+
+############################
+# Visual Studio / VS Code
+############################
+.vs/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+############################
+# OS files
+############################
+.DS_Store
+Thumbs.db
+
+############################
+# Logs
+############################
+*.log
+
+############################
+# Environment / Secrets
+############################
+appsettings*.json
+*.env
+secrets.json
+
+############################
+# NuGet
+############################
+*.nupkg
+*.snupkg
+packages/
+*.nuget.props
+*.nuget.targets
+
+############################
+# Test / Coverage
+############################
+TestResults/
+coverage/
+*.coverage
+*.coveragexml
+
+############################
+# Rider / JetBrains (olur da kullanırsan)
+############################
+.idea/
+
+############################
+# Node (frontend varsa)
+############################
+node_modules/
+dist/
