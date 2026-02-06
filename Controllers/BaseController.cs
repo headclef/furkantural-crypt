@@ -42,11 +42,11 @@ public class BaseController(
     [HttpPost]
     public async Task<IActionResult> Encrypt([FromBody] string text)
     {
-        var result = encryptionService.Encrypt(text);
+        var result = _encryptionService.Encrypt(text);
         
         if (result.Success)
         {
-            await logService.Success("Text encrypted", "Encryption operation successful.");
+            await _logService.Success("Text encrypted", "Encryption operation successful.");
         }
         else
         {
@@ -54,7 +54,7 @@ public class BaseController(
             var logMsg = !string.IsNullOrEmpty(result.InternalMessage) ? result.InternalMessage : "No internal message provided.";
             if (string.IsNullOrEmpty(result.InternalMessage) && result.Errors.Any()) logMsg = string.Join(", ", result.Errors);
 
-            await logService.Error("Encryption failed", logMsg);
+            await _logService.Error("Encryption failed", logMsg);
         }
 
         return Json(result);
@@ -63,18 +63,18 @@ public class BaseController(
     [HttpPost]
     public async Task<IActionResult> Decrypt([FromBody] string text)
     {
-        var result = encryptionService.Decrypt(text);
+        var result = _encryptionService.Decrypt(text);
 
         if (result.Success)
         {
-            await logService.Success("Text decrypted", "Decryption operation successful.");
+            await _logService.Success("Text decrypted", "Decryption operation successful.");
         }
         else
         {
             var logMsg = !string.IsNullOrEmpty(result.InternalMessage) ? result.InternalMessage : "No internal message provided.";
             if (string.IsNullOrEmpty(result.InternalMessage) && result.Errors.Any()) logMsg = string.Join(", ", result.Errors);
             
-            await logService.Error("Decryption failed", logMsg);
+            await _logService.Error("Decryption failed", logMsg);
         }
 
         return Json(result);
