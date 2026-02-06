@@ -1,0 +1,8 @@
+# robots.txt for Furkan Tural Encryption Tool
+# https://crypt.furkantural.com
+
+User-agent: *
+Allow: /
+
+# Sitemap location
+Sitemap: https://crypt.furkantural.com/sitemap.xml
