@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <data name="Page_Title" xml:space="preserve"><value>Text Encryption Tool</value></data>
+  <data name="Page_Subtitle" xml:space="preserve"><value>Securely encrypt or decrypt your text.</value></data>
+  <data name="Input_Placeholder" xml:space="preserve"><value>Enter your text here...</value></data>
+  <data name="Btn_Encrypt" xml:space="preserve"><value>🔒 Encrypt</value></data>
+  <data name="Btn_Decrypt" xml:space="preserve"><value>🔓 Decrypt</value></data>
+  <data name="Result_Title" xml:space="preserve"><value>Result:</value></data>
+  <data name="Status_Processing" xml:space="preserve"><value>Processing...</value></data>
+  <data name="Warning_Title" xml:space="preserve"><value>Warning:</value></data>
+  <data name="Warning_Text" xml:space="preserve"><value>Encrypted texts created outside our site or from different sources may not be decrypted due to security key mismatch.</value></data>
+  <data name="Alert_EmptyInput" xml:space="preserve"><value>Please enter some text.</value></data>
+  <data name="Alert_Error" xml:space="preserve"><value>An error occurred during the process.</value></data>
+  <data name="Copy_Title" xml:space="preserve"><value>Copy</value></data>
+</root>

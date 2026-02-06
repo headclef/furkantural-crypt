@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <data name="Page_Title" xml:space="preserve"><value>Outil de Chiffrement de Texte</value></data>
+  <data name="Page_Subtitle" xml:space="preserve"><value>Chiffrez ou déchiffrez votre texte en toute sécurité.</value></data>
+  <data name="Input_Placeholder" xml:space="preserve"><value>Entrez votre texte ici...</value></data>
+  <data name="Btn_Encrypt" xml:space="preserve"><value>🔒 Chiffrer</value></data>
+  <data name="Btn_Decrypt" xml:space="preserve"><value>🔓 Déchiffrer</value></data>
+  <data name="Result_Title" xml:space="preserve"><value>Résultat :</value></data>
+  <data name="Status_Processing" xml:space="preserve"><value>Traitement en cours...</value></data>
+  <data name="Warning_Title" xml:space="preserve"><value>Attention :</value></data>
+  <data name="Warning_Text" xml:space="preserve"><value>Les textes chiffrés créés en dehors de notre site ou provenant de sources différentes peuvent ne pas être déchiffrés en raison d'une incompatibilité de clé de sécurité.</value></data>
+  <data name="Alert_EmptyInput" xml:space="preserve"><value>Veuillez entrer du texte.</value></data>
+  <data name="Alert_Error" xml:space="preserve"><value>Une erreur s'est produite lors du processus.</value></data>
+  <data name="Copy_Title" xml:space="preserve"><value>Copier</value></data>
+</root>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <data name="Navbar_Home" xml:space="preserve"><value>Ana Sayfa</value></data>
+  <data name="Navbar_Logout" xml:space="preserve"><value>Çıkış Yap</value></data>
+  <data name="Theme_Toggle_Label" xml:space="preserve"><value>Ekransal tasarım rengini değiştir</value></data>
+  <data name="Theme_Dark" xml:space="preserve"><value>Koyu</value></data>
+  <data name="Theme_Light" xml:space="preserve"><value>Açık</value></data>
+  <data name="Consent_Title" xml:space="preserve"><value>Küçük bir şey konuşalım 👇</value></data>
+  <data name="Consent_Text" xml:space="preserve"><value>Tarayıcına bazı bilgileri kaydetmem gerekli ve bu bilgileri mecburen senden almak zorundayım.
+
+Ama merak etme; Bu bilgileri temayı (dark/light), form vb. gibi şeyler için kullanacağım. Yani bilgilerin ticari vb. amaçlar ile kullanılmayacak, merak etme.</value></data>
+  <data name="Consent_Accept" xml:space="preserve"><value>Anladım</value></data>
+  <data name="Consent_Close" xml:space="preserve"><value>Kapat</value></data>
+  <data name="Footer_Rights" xml:space="preserve"><value>Tüm hakları saklıdır.</value></data>
+</root>

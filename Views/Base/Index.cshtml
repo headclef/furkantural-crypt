@@ -1,36 +1,38 @@
-﻿@{
-    ViewData["Title"] = "Ana Sayfa";
+﻿@using Microsoft.AspNetCore.Mvc.Localization
+@inject IViewLocalizer Localizer
+@{
+    ViewData["Title"] = Localizer["Page_Title"].Value;
 }
 
 <div class="content-wrapper">
     <div class="glass-card">
-        <h1 class="gradient-text">Metin Şifreleme Aracı</h1>
-        <p class="subtitle">Güvenli bir şekilde metinlerinizi şifreleyin veya çözün.</p>
+        <h1 class="gradient-text">@Localizer["Page_Title"]</h1>
+        <p class="subtitle">@Localizer["Page_Subtitle"]</p>
 
         <div class="input-group">
-            <textarea id="inputText" class="glass-input" placeholder="Metninizi buraya girin..." rows="4"></textarea>
+            <textarea id="inputText" class="glass-input" placeholder="@Localizer["Input_Placeholder"]" rows="4"></textarea>
         </div>
 
         <div class="button-group">
-            <button id="btnEncrypt" class="btn btn-primary">🔒 Şifrele</button>
-            <button id="btnDecrypt" class="btn btn-secondary">🔓 Şifreyi Çöz</button>
+            <button id="btnEncrypt" class="btn btn-primary">@Localizer["Btn_Encrypt"]</button>
+            <button id="btnDecrypt" class="btn btn-secondary">@Localizer["Btn_Decrypt"]</button>
         </div>
 
         <div id="resultArea" class="result-area hidden">
-            <h3>Sonuç:</h3>
+            <h3>@Localizer["Result_Title"]</h3>
             <div class="result-box">
                 <code id="resultText"></code>
-                <button id="copyBtn" class="btn-copy" title="Kopyala">📋</button>
+                <button id="copyBtn" class="btn-copy" title="@Localizer["Copy_Title"]">📋</button>
             </div>
         </div>
         
         <div id="loading" class="loading hidden">
-            <div class="spinner"></div> İşleniyor...
+            <div class="spinner"></div> @Localizer["Status_Processing"]
         </div>
     </div>
     
     <div class="warning-footer">
-        <p>⚠️ <strong>Uyarı:</strong> Sitemiz dışında oluşturulmuş veya farklı kaynaklardan alınmış şifreli metinler, güvenlik anahtarı uyumsuzluğu nedeniyle çözülemeyebilir.</p>
+        <p>⚠️ <strong>@Localizer["Warning_Title"]</strong> @Localizer["Warning_Text"]</p>
     </div>
 </div>
 
@@ -41,7 +43,7 @@
             function handleAction(action) {
                 const text = $('#inputText').val();
                 if (!text.trim()) {
-                    alert("Lütfen bir metin girin.");
+                    alert("@Localizer["Alert_EmptyInput"]");
                     return;
                 }
 
@@ -64,7 +66,7 @@
                     },
                     error: function () {
                         $('#loading').addClass('hidden');
-                        alert("İşlem sırasında bir hata oluştu.");
+                        alert("@Localizer["Alert_Error"]");
                     }
                 });
             }

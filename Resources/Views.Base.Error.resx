@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <data name="BackBtn" xml:space="preserve"><value>Geri Dön</value></data>
+  <data name="HomeBtn" xml:space="preserve"><value>Anasayfa</value></data>
+  <data name="Default_Message" xml:space="preserve"><value>Beklenmedik bir hata oluştu.</value></data>
+  <data name="Default_Desc" xml:space="preserve"><value>İşleminiz şu anda gerçekleştirilemiyor.</value></data>
+</root>

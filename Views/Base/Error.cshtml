@@ -1,0 +1,71 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = "Error";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Styles {
+    <link href="~/css/site.css" rel="stylesheet" />
+    <link href="~/css/error.css" rel="stylesheet" />
+}
+
+@if (Model is null)
+{
+    <div class="error-page-container">
+        <div class="error-card">
+            <div class="status-code">
+                <span id="errCode">500</span>
+                <span class="status-label" id="errLabel">Internal Server Error</span>
+            </div>
+
+            <div class="status-message" id="errMessage">
+                @Localizer["Default_Message"]
+            </div>
+
+            <div class="status-desc" id="errDesc">
+                @Localizer["Default_Desc"]
+            </div>
+
+            <div class="actions">
+                <button class="btn btn-outline" id="btnBack" onclick="history.back()">@Localizer["BackBtn"]</button>
+                <a class="btn btn-primary" id="btnHome" href="/">@Localizer["HomeBtn"]</a>
+            </div>
+
+            <div class="footer-hint">
+                <div id="techHint"></div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="error-page-container">
+        <div class="error-card">
+            <div class="status-code">
+                <span id="errCode">@Model.Code</span>
+                <span class="status-label" id="errLabel">@Model.Type</span>
+            </div>
+
+            <div class="status-message" id="errMessage">
+                @Model.Message
+            </div>
+
+            <div class="status-desc" id="errDesc">
+                @Model.Detail            
+            </div>
+
+            <div class="actions">
+                <button class="btn btn-outline" id="btnBack" onclick="history.back()">@Localizer["Error_BackBtn"]</button>
+                <a asp-action="Index" asp-controller="Base" class="btn btn-primary" id="btnHome">@Localizer["Error_HomeBtn"]</a>
+            </div>
+
+            <div class="footer-hint">
+                <div id="techHint"></div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script src="~/js/error.js"></script>
+}

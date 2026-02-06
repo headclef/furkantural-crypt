@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <data name="Page_Title" xml:space="preserve"><value>Инструмент Шифрования Текста</value></data>
+  <data name="Page_Subtitle" xml:space="preserve"><value>Безопасно зашифруйте или расшифруйте ваш текст.</value></data>
+  <data name="Input_Placeholder" xml:space="preserve"><value>Введите ваш текст здесь...</value></data>
+  <data name="Btn_Encrypt" xml:space="preserve"><value>🔒 Зашифровать</value></data>
+  <data name="Btn_Decrypt" xml:space="preserve"><value>🔓 Расшифровать</value></data>
+  <data name="Result_Title" xml:space="preserve"><value>Результат:</value></data>
+  <data name="Status_Processing" xml:space="preserve"><value>Обработка...</value></data>
+  <data name="Warning_Title" xml:space="preserve"><value>Внимание:</value></data>
+  <data name="Warning_Text" xml:space="preserve"><value>Зашифрованные тексты, созданные вне нашего сайта или из других источников, могут не расшифроваться из-за несоответствия ключа безопасности.</value></data>
+  <data name="Alert_EmptyInput" xml:space="preserve"><value>Пожалуйста, введите текст.</value></data>
+  <data name="Alert_Error" xml:space="preserve"><value>Произошла ошибка во время процесса.</value></data>
+  <data name="Copy_Title" xml:space="preserve"><value>Копировать</value></data>
+</root>

@@ -1,39 +1,95 @@
-using Microsoft.EntityFrameworkCore;
+using furkantural_crypt.Data;
 using furkantural_crypt.Wrappers;
+using furkantural_crypt.Models;
+using furkantural_crypt.Services;
+using furkantural_crypt.Registrations;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.Antiforgery;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-builder.Services.AddControllersWithViews();
+#region Container Injections
+// Versiyon yönetimi için model doldur
+builder.Services.Configure<VersionViewModel>(builder.Configuration.GetSection("AppVersion"));
 
-builder.Services.AddDbContext<furkantural_crypt.Data.ApplicationDbContext>(options =>
+// Veritabanına bağlan
+builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-builder.Services.AddScoped<furkantural_crypt.Services.IEncryptionService, furkantural_crypt.Services.EncryptionService>();
-builder.Services.AddScoped<furkantural_crypt.Services.ILogService, furkantural_crypt.Services.LogService>();
+// AddServices metodunu arayarak AutoMapper ve diğer servisleri ekle
+builder.Services.AddServices();
 builder.Services.AddHttpContextAccessor();
 
-builder.Services.Configure<furkantural_crypt.Models.VersionViewModel>(builder.Configuration.GetSection("AppVersion"));
+// HttpClient kaydı
+builder.Services.AddHttpClient();
+
+// Controller ve View kaydı
+builder.Services.AddControllersWithViews()
+    .AddViewLocalization();
+
+// Dil desteği
+builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
+#endregion
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+#region App Configurations
+// Proxy 'leri belirle
+var forwardedOptions = new ForwardedHeadersOptions
+{
+    ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+};
+app.UseForwardedHeaders(forwardedOptions);
+
+// Hatalar her ortamda hata sayfasna yönlendir
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Base/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
+else
+{
+    app.UseDeveloperExceptionPage();
+}
+app.UseStatusCodePagesWithReExecute("/Base/Error/{0}");
+app.Use(async (ctx, next) =>
+{
+    try { await next(); }
+    catch (AntiforgeryValidationException)
+    {
+        ctx.Response.Clear();
+        ctx.Response.StatusCode = 400;
+        ctx.Request.Path = "/Base/Error/Code=400&Type=Bad%20Request&Message=Var%20bir%20sknt&Detail=Galiba%20bir%20problem%20olutu%20istersen%20tekrar%20dene%20heh?";
+        await next();
+    }
+});
 
+// Dil desteği
+var supportedCultures = new[] { "tr", "en", "de", "fr", "ru" };
+var localizationOptions = new RequestLocalizationOptions()
+    .SetDefaultCulture("tr")
+    .AddSupportedCultures(supportedCultures)
+    .AddSupportedUICultures(supportedCultures);
+app.UseRequestLocalization(localizationOptions);
+
+// HTTP isteklerini HTTPS'e yönlendir
 app.UseHttpsRedirection();
+
+// Statik dosyaların sunulmasını etkinleştir
 app.UseStaticFiles();
 
+// Rota belirlemeyi etkinletir
 app.UseRouting();
 
+// Yetkilendir
 app.UseAuthorization();
 
+// Varsayılan controller rotasını belirle
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Base}/{action=Index}/{id?}");
+#endregion
 
+// Uygulamayı çalıştır
 app.Run();

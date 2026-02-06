@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <data name="BackBtn" xml:space="preserve"><value>Назад</value></data>
+  <data name="HomeBtn" xml:space="preserve"><value>Главная</value></data>
+  <data name="Default_Message" xml:space="preserve"><value>Произошла непредвиденная ошибка.</value></data>
+  <data name="Default_Desc" xml:space="preserve"><value>Запрошенная операция не может быть выполнена.</value></data>
+</root>

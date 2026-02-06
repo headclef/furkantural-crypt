@@ -1,5 +1,7 @@
 ﻿@using Microsoft.Extensions.Options
+@using Microsoft.AspNetCore.Mvc.Localization
 @inject IOptions<VersionViewModel> versionConfiguration;
+@inject IHtmlLocalizer<SharedResource> SharedLocalizer
 @{
     var pageTitle = ViewData["Title"]?.ToString() ?? "Metin Şifreleme Aracı";
     var siteTitle = "Furkan Tural - Şifreleme Aracı";
@@ -86,32 +88,44 @@
     <div id="consentOverlay" class="consent-overlay">
         <div class="consent-modal" role="dialog" aria-modal="true" aria-labelledby="consentTitle">
             <div class="consent-title" id="consentTitle">
-                Küçük bir şey konuşalım 👇
+                @SharedLocalizer["Consent_Title"]
             </div>
             <div class="consent-text">
-                Tarayıcına bazı bilgileri kaydetmem gerekli
-                ve bu bilgileri mecburen senden almak zorundayım.
-                <br><br>
-                Ama merak etme; Bu bilgileri temayı (dark/light), form vb.
-                gibi şeyler için kullanacağım. Yani bilgilerin ticari vb.
-                amaçlar ile kullanılmayacak, merak etme.
+                @SharedLocalizer["Consent_Text"]
             </div>
             <div class="consent-actions">
-                <button id="consentOk" class="btn-consent btn-consent-primary">Anladım</button>
-                <button id="consentClose" class="btn-consent btn-consent-muted">Kapat</button>
+                <button id="consentOk" class="btn-consent btn-consent-primary">@SharedLocalizer["Consent_Accept"]</button>
+                <button id="consentClose" class="btn-consent btn-consent-muted">@SharedLocalizer["Consent_Close"]</button>
             </div>
         </div>
     </div>
 
     @await RenderSectionAsync("Styles", required: false)
     <header class="navbar">
-        <div class="nav-inner">
+    <div class="nav-inner">
             <div class="brand"><a asp-action="Index" asp-controller="Base" style="text-decoration: none;">Furkan<span>Tural</span></a></div>
 
-            <button id="themeToggle" class="theme-toggle-btn" aria-label="Tema değiştir">
-                <span id="themeIcon">🌙</span>
-                <span class="toggle-text">Dark</span>
-            </button>
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <div class="lang-switcher" style="margin-left: 10px;">
+                    <form asp-controller="Base" asp-action="SetLanguage" asp-route-returnUrl="@Context.Request.Path@Context.Request.QueryString" method="post">
+                            <select name="culture" onchange="this.form.submit()" class="lang-select">
+                            @{
+                                var requestCulture = Context.Features.Get<Microsoft.AspNetCore.Localization.IRequestCultureFeature>();
+                                var currentCulture = requestCulture?.RequestCulture.UICulture.Name;
+                                var cultures = new[] { "tr", "en", "de", "fr", "ru" };
+                            }
+                            @foreach (var c in cultures)
+                            {
+                                    <option value="@c" selected="@(c == currentCulture ? "selected" : null)">@c.ToUpper()</option>
+                            }
+                        </select>
+                    </form>
+                </div>
+                <button id="themeToggle" class="theme-toggle-btn" aria-label="@SharedLocalizer["Theme_Toggle_Label"]">
+                    <span id="themeIcon">🌙</span>
+                    <span class="toggle-text">@SharedLocalizer["Theme_Dark"]</span>
+                </button>
+            </div>
         </div>
     </header>
     <main>
@@ -120,7 +134,7 @@
     <footer class="footer">
         <div class="footer-inner">
             <div class="footer-left">
-                © <span id="year"></span> Furkan Tural — Tüm hakları saklıdır.
+                © <span id="year"></span> Furkan Tural — @SharedLocalizer["Footer_Rights"]
             </div>
             <div class="footer-right">
                 @versionConfiguration.Value.Version
@@ -131,6 +145,7 @@
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="~/js/site-3d.js"></script>
+    <script src="~/js/site.js"></script>
     <script src="~/js/site-3d-ui.js"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>

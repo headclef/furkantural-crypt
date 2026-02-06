@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <data name="Page_Title" xml:space="preserve"><value>Text-Verschlüsselungstool</value></data>
+  <data name="Page_Subtitle" xml:space="preserve"><value>Verschlüsseln oder entschlüsseln Sie Ihren Text sicher.</value></data>
+  <data name="Input_Placeholder" xml:space="preserve"><value>Geben Sie hier Ihren Text ein...</value></data>
+  <data name="Btn_Encrypt" xml:space="preserve"><value>🔒 Verschlüsseln</value></data>
+  <data name="Btn_Decrypt" xml:space="preserve"><value>🔓 Entschlüsseln</value></data>
+  <data name="Result_Title" xml:space="preserve"><value>Ergebnis:</value></data>
+  <data name="Status_Processing" xml:space="preserve"><value>Wird verarbeitet...</value></data>
+  <data name="Warning_Title" xml:space="preserve"><value>Warnung:</value></data>
+  <data name="Warning_Text" xml:space="preserve"><value>Verschlüsselte Texte, die außerhalb unserer Website oder aus anderen Quellen erstellt wurden, können aufgrund einer Nichtübereinstimmung des Sicherheitsschlüssels möglicherweise nicht entschlüsselt werden.</value></data>
+  <data name="Alert_EmptyInput" xml:space="preserve"><value>Bitte geben Sie einen Text ein.</value></data>
+  <data name="Alert_Error" xml:space="preserve"><value>Während des Vorgangs ist ein Fehler aufgetreten.</value></data>
+  <data name="Copy_Title" xml:space="preserve"><value>Kopieren</value></data>
+</root>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <data name="Page_Title" xml:space="preserve"><value>Metin Şifreleme Aracı</value></data>
+  <data name="Page_Subtitle" xml:space="preserve"><value>Güvenli bir şekilde metinlerinizi şifreleyin veya çözün.</value></data>
+  <data name="Input_Placeholder" xml:space="preserve"><value>Metninizi buraya girin...</value></data>
+  <data name="Btn_Encrypt" xml:space="preserve"><value>🔒 Şifrele</value></data>
+  <data name="Btn_Decrypt" xml:space="preserve"><value>🔓 Şifreyi Çöz</value></data>
+  <data name="Result_Title" xml:space="preserve"><value>Sonuç:</value></data>
+  <data name="Status_Processing" xml:space="preserve"><value>İşleniyor...</value></data>
+  <data name="Warning_Title" xml:space="preserve"><value>Uyarı:</value></data>
+  <data name="Warning_Text" xml:space="preserve"><value>Sitemiz dışında oluşturulmuş veya farklı kaynaklardan alınmış şifreli metinler, güvenlik anahtarı uyumsuzluğu nedeniyle çözülemeyebilir.</value></data>
+  <data name="Alert_EmptyInput" xml:space="preserve"><value>Lütfen bir metin girin.</value></data>
+  <data name="Alert_Error" xml:space="preserve"><value>İşlem sırasında bir hata oluştu.</value></data>
+  <data name="Copy_Title" xml:space="preserve"><value>Kopyala</value></data>
+</root>

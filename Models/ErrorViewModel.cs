@@ -1,8 +1,10 @@
-namespace furkantural_crypt.Models;
-
-public class ErrorViewModel
+namespace furkantural_crypt.Models
 {
-    public string? RequestId { get; set; }
-
-    public bool ShowRequestId => !string.IsNullOrEmpty(RequestId);
+    public class ErrorViewModel
+    {
+        public int Code { get; set; }
+        public string? Type { get; set; }
+        public string? Message { get; set; }
+        public string? Detail { get; set; }
+    }
 }

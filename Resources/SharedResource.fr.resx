@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <data name="Navbar_Home" xml:space="preserve"><value>Accueil</value></data>
+  <data name="Navbar_Logout" xml:space="preserve"><value>Déconnexion</value></data>
+  <data name="Theme_Toggle_Label" xml:space="preserve"><value>Changer de thème</value></data>
+  <data name="Theme_Dark" xml:space="preserve"><value>Sombre</value></data>
+  <data name="Theme_Light" xml:space="preserve"><value>Clair</value></data>
+</root>

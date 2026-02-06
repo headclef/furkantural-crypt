@@ -1,22 +1,47 @@
+using furkantural_crypt.Models;
+using furkantural_crypt.Services;
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
-using furkantural_crypt.Models;
+using Microsoft.AspNetCore.Localization;
+using Microsoft.AspNetCore.Authorization;
 
 namespace furkantural_crypt.Controllers;
 
-public class BaseController(Services.IEncryptionService encryptionService, Services.ILogService logService) : Controller
+public class BaseController(
+    IEncryptionService encryptionService, 
+    ILogService logService
+) : Controller
 {
+    private readonly IEncryptionService _encryptionService = encryptionService;
+    private readonly ILogService _logService = logService;
+
     public IActionResult Index()
     {
         return View();
     }
 
+    [HttpGet]
+    public async Task<IActionResult> Error(ErrorViewModel viewModel)
+    {
+        return await Task.FromResult(View(viewModel));
+    }
+
+    [HttpPost]
+    [AllowAnonymous]
+    public IActionResult SetLanguage(string culture, string returnUrl)
+    {
+        Response.Cookies.Append(
+            CookieRequestCultureProvider.DefaultCookieName,
+            CookieRequestCultureProvider.MakeCookieValue(new RequestCulture(culture)),
+            new CookieOptions { Expires = DateTimeOffset.UtcNow.AddYears(1) }
+        );
+
+        return LocalRedirect(returnUrl);
+    }
+
     [HttpPost]
     public async Task<IActionResult> Encrypt([FromBody] string text)
     {
-        // IP loglaması için HttpContext'e ihtiyaç var, LogService bunu halledecek.
-        // Ama async olduğu için action'ı async Task<IActionResult> yapmalıyız.
-        
         var result = encryptionService.Encrypt(text);
         
         if (result.Success)
@@ -46,7 +71,6 @@ public class BaseController(Services.IEncryptionService encryptionService, Servi
         }
         else
         {
-            // Log developer message if exists, otherwise user message
             var logMsg = !string.IsNullOrEmpty(result.InternalMessage) ? result.InternalMessage : "No internal message provided.";
             if (string.IsNullOrEmpty(result.InternalMessage) && result.Errors.Any()) logMsg = string.Join(", ", result.Errors);
             
@@ -54,13 +78,5 @@ public class BaseController(Services.IEncryptionService encryptionService, Servi
         }
 
         return Json(result);
-    }
-
-
-
-    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-    public IActionResult Error()
-    {
-        return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
     }
 }

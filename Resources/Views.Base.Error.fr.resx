@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <data name="BackBtn" xml:space="preserve"><value>Retour</value></data>
+  <data name="HomeBtn" xml:space="preserve"><value>Accueil</value></data>
+  <data name="Default_Message" xml:space="preserve"><value>Une erreur inattendue s'est produite.</value></data>
+  <data name="Default_Desc" xml:space="preserve"><value>L'opération demandée n'a pas pu être effectuée.</value></data>
+</root>
