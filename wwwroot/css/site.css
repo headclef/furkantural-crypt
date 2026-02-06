@@ -133,6 +133,20 @@ a:hover {
     border-color: var(--accent);
 }
 
+.theme-toggle-btn:hover #themeIcon {
+    animation: spin 0.5s ease-in-out;
+}
+
+@keyframes spin-icon {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
 /* MAIN CONTENT */
 main {
     flex: 1;

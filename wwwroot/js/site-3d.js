@@ -1,66 +1,382 @@
-// Basic 3D Background with Three.js
-// This script creates a subtle particle effect or geometric background.
-
 document.addEventListener('DOMContentLoaded', () => {
+    // 1) Find the container
     const container = document.getElementById('canvas-container');
     if (!container) return;
 
+    // 2) Scene Setup
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
-    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
 
+    // 3) Camera
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.z = 30;
+
+    // 4) Renderer
+    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     container.appendChild(renderer.domElement);
 
-    // Particles
-    const particlesGeometry = new THREE.BufferGeometry();
-    const particlesCount = 700;
-    const posArray = new Float32Array(particlesCount * 3);
+    // Get accent color from CSS
+    const computedStyle = getComputedStyle(document.documentElement);
+    const accentColor = computedStyle.getPropertyValue('--accent').trim() || '#38bdf8';
 
-    for (let i = 0; i < particlesCount * 3; i++) {
-        posArray[i] = (Math.random() - 0.5) * 20; // Spread
+    // ========== CONFIGURATION ==========
+    const CONFIG = {
+        particleCount: 200,
+        maxMagnetParticles: 15,       // Only attract this many particles at once
+        magnetRadius: 8,              // How close cursor needs to be to attract
+        magnetStrength: 0.04,         // Pull strength (gentle)
+        maxDragDistance: 12,          // Max distance from original position before returning
+        returnSpeed: 0.02,            // How fast particles return home
+        explosionForce: 1.2,          // Explosion power on click
+        damping: 0.92                 // Velocity damping (more friction)
+    };
+
+    // ========== MAIN PARTICLES ==========
+    const geometry = new THREE.BufferGeometry();
+    const positions = new Float32Array(CONFIG.particleCount * 3);
+    const colors = new Float32Array(CONFIG.particleCount * 3);
+    const sizes = new Float32Array(CONFIG.particleCount);
+    const velocities = [];
+    const originalPositions = [];
+    const particleStates = []; // Track if particle is being attracted or returning
+
+    const baseColor = new THREE.Color(accentColor);
+
+    for (let i = 0; i < CONFIG.particleCount; i++) {
+        const x = (Math.random() - 0.5) * 80;
+        const y = (Math.random() - 0.5) * 50;
+        const z = (Math.random() - 0.5) * 30;
+
+        positions[i * 3] = x;
+        positions[i * 3 + 1] = y;
+        positions[i * 3 + 2] = z;
+
+        originalPositions.push({ x, y, z });
+        particleStates.push({ isAttracted: false, distance: 0 });
+
+        // Color variation
+        colors[i * 3] = baseColor.r + (Math.random() - 0.5) * 0.2;
+        colors[i * 3 + 1] = baseColor.g + (Math.random() - 0.5) * 0.1;
+        colors[i * 3 + 2] = baseColor.b + (Math.random() - 0.5) * 0.1;
+
+        // Random sizes
+        sizes[i] = Math.random() * 0.3 + 0.15;
+
+        // Ambient drift velocities (particles always moving slowly)
+        velocities.push({
+            x: (Math.random() - 0.5) * 0.015,
+            y: (Math.random() - 0.5) * 0.015,
+            z: (Math.random() - 0.5) * 0.01
+        });
     }
 
-    particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+    geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    geometry.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
 
     const material = new THREE.PointsMaterial({
-        size: 0.02,
-        color: 0x44aa88,
+        size: 0.4,
+        vertexColors: true,
         transparent: true,
-        opacity: 0.8
+        opacity: 0.75,
+        blending: THREE.AdditiveBlending,
+        sizeAttenuation: true
     });
 
-    const particlesMesh = new THREE.Points(particlesGeometry, material);
-    scene.add(particlesMesh);
+    const particles = new THREE.Points(geometry, material);
+    scene.add(particles);
 
-    camera.position.z = 5;
+    // ========== TRAIL PARTICLES ==========
+    const trailCount = 50;
+    const trailGeometry = new THREE.BufferGeometry();
+    const trailPositions = new Float32Array(trailCount * 3);
+    const trailLifetimes = [];
 
-    // Animation Loop
+    for (let i = 0; i < trailCount; i++) {
+        trailPositions[i * 3] = 0;
+        trailPositions[i * 3 + 1] = 0;
+        trailPositions[i * 3 + 2] = -1000;
+        trailLifetimes.push({ active: false, life: 0, maxLife: 25 });
+    }
+
+    trailGeometry.setAttribute('position', new THREE.BufferAttribute(trailPositions, 3));
+
+    const trailMaterial = new THREE.PointsMaterial({
+        color: new THREE.Color(accentColor),
+        size: 0.2,
+        transparent: true,
+        opacity: 0.5,
+        blending: THREE.AdditiveBlending
+    });
+
+    const trailParticles = new THREE.Points(trailGeometry, trailMaterial);
+    scene.add(trailParticles);
+
+    let trailIndex = 0;
+
+    // ========== MOUSE TRACKING (ACCURATE) ==========
+    let mouse3D = new THREE.Vector3(0, 0, 0);
+    let mouseScreen = new THREE.Vector2(0, 0);
+    let prevMouseScreen = new THREE.Vector2(0, 0);
+    let mouseSpeed = 0;
+    const raycaster = new THREE.Raycaster();
+    const mousePlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+
+    function updateMouse3D(event) {
+        prevMouseScreen.copy(mouseScreen);
+
+        mouseScreen.x = (event.clientX / window.innerWidth) * 2 - 1;
+        mouseScreen.y = -(event.clientY / window.innerHeight) * 2 + 1;
+
+        // Calculate speed
+        const dx = mouseScreen.x - prevMouseScreen.x;
+        const dy = mouseScreen.y - prevMouseScreen.y;
+        mouseSpeed = Math.sqrt(dx * dx + dy * dy);
+
+        // Accurate 3D position using raycaster
+        raycaster.setFromCamera(mouseScreen, camera);
+        raycaster.ray.intersectPlane(mousePlane, mouse3D);
+    }
+
+    document.addEventListener('mousemove', (event) => {
+        updateMouse3D(event);
+
+        // Spawn trail on fast movement
+        if (mouseSpeed > 0.015) {
+            spawnTrailParticle(mouse3D.x, mouse3D.y, mouse3D.z);
+        }
+    });
+
+    // ========== CLICK EXPLOSION (LOCAL) ==========
+    document.addEventListener('click', (event) => {
+        updateMouse3D(event);
+        triggerExplosion(mouse3D.x, mouse3D.y, mouse3D.z);
+    });
+
+    function triggerExplosion(originX, originY, originZ) {
+        const posArr = particles.geometry.attributes.position.array;
+        const explosionRadius = 15; // Only affect particles within this radius
+
+        for (let i = 0; i < CONFIG.particleCount; i++) {
+            const px = posArr[i * 3];
+            const py = posArr[i * 3 + 1];
+            const pz = posArr[i * 3 + 2];
+
+            // Direction away from click point
+            let dx = px - originX;
+            let dy = py - originY;
+            let dz = pz - originZ;
+            const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+
+            // Only affect particles within explosion radius
+            if (dist < explosionRadius && dist > 0.1) {
+                // Force falls off with distance (closer = stronger)
+                const falloff = 1 - (dist / explosionRadius);
+                const force = CONFIG.explosionForce * falloff * falloff;
+
+                velocities[i].x += (dx / dist) * force + (Math.random() - 0.5) * 0.3;
+                velocities[i].y += (dy / dist) * force + (Math.random() - 0.5) * 0.3;
+                velocities[i].z += (dz / dist) * force * 0.2;
+            }
+        }
+    }
+
+    // ========== TRAIL SPAWNER ==========
+    function spawnTrailParticle(x, y, z) {
+        const trailPos = trailGeometry.attributes.position.array;
+
+        trailPos[trailIndex * 3] = x + (Math.random() - 0.5) * 1.5;
+        trailPos[trailIndex * 3 + 1] = y + (Math.random() - 0.5) * 1.5;
+        trailPos[trailIndex * 3 + 2] = z;
+
+        trailLifetimes[trailIndex].active = true;
+        trailLifetimes[trailIndex].life = trailLifetimes[trailIndex].maxLife;
+
+        trailIndex = (trailIndex + 1) % trailCount;
+        trailGeometry.attributes.position.needsUpdate = true;
+    }
+
+    // ========== ANIMATION LOOP ==========
     const animate = () => {
         requestAnimationFrame(animate);
 
-        particlesMesh.rotation.y += 0.001;
-        particlesMesh.rotation.x += 0.001;
+        const posArr = particles.geometry.attributes.position.array;
+        const sizeArr = particles.geometry.attributes.size.array;
+
+        // Calculate distances to cursor for all particles
+        const particleDistances = [];
+        for (let i = 0; i < CONFIG.particleCount; i++) {
+            const px = posArr[i * 3];
+            const py = posArr[i * 3 + 1];
+            const pz = posArr[i * 3 + 2];
+
+            const dx = mouse3D.x - px;
+            const dy = mouse3D.y - py;
+            const dz = mouse3D.z - pz;
+            const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+
+            particleDistances.push({ index: i, distance: dist, dx, dy, dz });
+        }
+
+        // Sort by distance and only attract the closest N particles
+        particleDistances.sort((a, b) => a.distance - b.distance);
+        const attractedSet = new Set();
+
+        for (let j = 0; j < Math.min(CONFIG.maxMagnetParticles, particleDistances.length); j++) {
+            const item = particleDistances[j];
+            if (item.distance < CONFIG.magnetRadius) {
+                attractedSet.add(item.index);
+            }
+        }
+
+        // Update each particle
+        for (let i = 0; i < CONFIG.particleCount; i++) {
+            const px = posArr[i * 3];
+            const py = posArr[i * 3 + 1];
+            const pz = posArr[i * 3 + 2];
+
+            const ox = originalPositions[i].x;
+            const oy = originalPositions[i].y;
+            const oz = originalPositions[i].z;
+
+            // Distance from original position
+            const distFromOrigin = Math.sqrt(
+                (px - ox) ** 2 + (py - oy) ** 2 + (pz - oz) ** 2
+            );
+
+            const isAttracted = attractedSet.has(i);
+            const tooFar = distFromOrigin > CONFIG.maxDragDistance;
+
+            if (isAttracted && !tooFar) {
+                // Magnet pull towards cursor
+                const dx = mouse3D.x - px;
+                const dy = mouse3D.y - py;
+                const dz = mouse3D.z - pz;
+                const dist = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1;
+
+                const force = CONFIG.magnetStrength * (1 - dist / CONFIG.magnetRadius);
+                velocities[i].x += (dx / dist) * force;
+                velocities[i].y += (dy / dist) * force;
+                velocities[i].z += (dz / dist) * force * 0.3;
+
+                // Glow when attracted
+                sizeArr[i] = Math.min(sizeArr[i] + 0.03, 0.7);
+                particleStates[i].isAttracted = true;
+            } else {
+                // Return to original position
+                const returnX = ox - px;
+                const returnY = oy - py;
+                const returnZ = oz - pz;
+
+                const returnDist = Math.sqrt(returnX ** 2 + returnY ** 2 + returnZ ** 2);
+                if (returnDist > 0.1) {
+                    // Smoother return - scales with distance but with lower base force
+                    const returnForce = CONFIG.returnSpeed * 0.5;
+                    velocities[i].x += (returnX / returnDist) * returnForce * Math.min(returnDist, 5) * 0.08;
+                    velocities[i].y += (returnY / returnDist) * returnForce * Math.min(returnDist, 5) * 0.08;
+                    velocities[i].z += (returnZ / returnDist) * returnForce * Math.min(returnDist, 5) * 0.08;
+                }
+
+                // Shrink back
+                sizeArr[i] = Math.max(sizeArr[i] - 0.01, 0.15 + Math.random() * 0.15);
+                particleStates[i].isAttracted = false;
+            }
+
+            // Apply velocity with damping
+            velocities[i].x *= CONFIG.damping;
+            velocities[i].y *= CONFIG.damping;
+            velocities[i].z *= CONFIG.damping;
+
+            // Maintain minimum ambient drift (keep particles always moving)
+            const minDrift = 0.008;
+            const currentSpeed = Math.sqrt(velocities[i].x ** 2 + velocities[i].y ** 2);
+            if (currentSpeed < minDrift && !isAttracted) {
+                // Add gentle random drift when moving too slowly
+                velocities[i].x += (Math.random() - 0.5) * 0.01;
+                velocities[i].y += (Math.random() - 0.5) * 0.01;
+            }
+
+            posArr[i * 3] += velocities[i].x;
+            posArr[i * 3 + 1] += velocities[i].y;
+            posArr[i * 3 + 2] += velocities[i].z;
+
+            // Soft boundary (prevent particles from flying too far)
+            const maxBound = 80;
+            if (Math.abs(posArr[i * 3]) > maxBound) velocities[i].x *= -0.5;
+            if (Math.abs(posArr[i * 3 + 1]) > maxBound) velocities[i].y *= -0.5;
+            if (Math.abs(posArr[i * 3 + 2]) > maxBound) velocities[i].z *= -0.5;
+        }
+
+        particles.geometry.attributes.position.needsUpdate = true;
+        particles.geometry.attributes.size.needsUpdate = true;
+
+        // ========== UPDATE TRAILS ==========
+        const trailPos = trailGeometry.attributes.position.array;
+        let activeTrails = 0;
+
+        for (let i = 0; i < trailCount; i++) {
+            if (trailLifetimes[i].active) {
+                trailLifetimes[i].life -= 1;
+                if (trailLifetimes[i].life <= 0) {
+                    trailLifetimes[i].active = false;
+                    trailPos[i * 3 + 2] = -1000;
+                } else {
+                    activeTrails++;
+                    trailPos[i * 3 + 2] -= 0.08;
+                }
+            }
+        }
+
+        trailMaterial.opacity = activeTrails > 0 ? 0.4 : 0;
+        trailGeometry.attributes.position.needsUpdate = true;
+
+        // Gentle scene rotation + mouse parallax
+        scene.rotation.x += 0.0001;
+        scene.rotation.y += 0.0001;
+
+        const targetRotX = mouseScreen.y * 0.03;
+        const targetRotY = mouseScreen.x * 0.03;
+        scene.rotation.x += (targetRotX - scene.rotation.x) * 0.01;
+        scene.rotation.y += (targetRotY - scene.rotation.y) * 0.01;
 
         renderer.render(scene, camera);
     };
 
     animate();
 
-    // Handle Resize
+    // ========== RESIZE HANDLER ==========
     window.addEventListener('resize', () => {
         camera.aspect = window.innerWidth / window.innerHeight;
         camera.updateProjectionMatrix();
         renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
-    // Theme Toggle Logic (Matches layout buttons)
+    // ========== THEME CHANGE HANDLER ==========
+    const observer = new MutationObserver(() => {
+        const newAccent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+        if (newAccent) {
+            const newColor = new THREE.Color(newAccent);
+            trailMaterial.color = newColor;
+
+            const colorsArr = particles.geometry.attributes.color.array;
+            for (let i = 0; i < CONFIG.particleCount; i++) {
+                colorsArr[i * 3] = newColor.r + (Math.random() - 0.5) * 0.2;
+                colorsArr[i * 3 + 1] = newColor.g + (Math.random() - 0.5) * 0.1;
+                colorsArr[i * 3 + 2] = newColor.b + (Math.random() - 0.5) * 0.1;
+            }
+            particles.geometry.attributes.color.needsUpdate = true;
+        }
+    });
+
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+    // ========== THEME TOGGLE LOGIC ==========
     const themeToggle = document.getElementById('themeToggle');
     const html = document.documentElement;
     const icon = document.getElementById('themeIcon');
     const text = document.querySelector('.toggle-text');
 
-    // Function to set theme UI
     const setTheme = (themeName) => {
         html.setAttribute('data-theme', themeName);
         localStorage.setItem('theme', themeName);
@@ -68,11 +384,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (themeName === 'dark') {
             if (icon) icon.textContent = '🌙';
             if (text) text.textContent = 'Dark';
-            if (material) material.color.setHex(0x44aa88);
         } else {
             if (icon) icon.textContent = '☀️';
             if (text) text.textContent = 'Light';
-            if (material) material.color.setHex(0x333333);
         }
     };
 
@@ -80,7 +394,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const savedTheme = localStorage.getItem('theme');
     if (savedTheme) {
         setTheme(savedTheme);
-    } 
+    }
 
     if (themeToggle) {
         themeToggle.addEventListener('click', () => {
@@ -94,12 +408,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const yearSpan = document.getElementById('year');
     if (yearSpan) yearSpan.textContent = new Date().getFullYear();
 
-    // CONSENT MODAL LOGIC (Appended)
+    // ========== CONSENT MODAL LOGIC ==========
     const consentOverlay = document.getElementById("consentOverlay");
     const consentOk = document.getElementById("consentOk");
     const consentClose = document.getElementById("consentClose");
 
-    // helper: now + days
     function futureTimestamp(days) {
         const now = new Date();
         now.setDate(now.getDate() + days);
@@ -120,9 +433,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (consentOverlay) {
-        // Overlay tıklayınca da kabul gibi davranıyoruz
         consentOverlay.addEventListener("click", (e) => {
-            // kullanıcı modal'ın dışına tıkladıysa
             if (e.target === consentOverlay) {
                 saveConsentForDays(7);
                 closeConsent();
@@ -149,19 +460,18 @@ document.addEventListener('DOMContentLoaded', () => {
             const nowTs = Date.now();
 
             if (!stored) {
-                // hiç yok -> göster
                 openConsent();
                 return;
             }
 
             const untilTs = parseInt(stored, 10);
             if (isNaN(untilTs) || nowTs > untilTs) {
-                // bozuk ya da süresi bitmiş -> tekrar sor
                 openConsent();
             } else {
-                // henüz süresi dolmadı -> gösterme
                 closeConsent();
             }
         })();
     }
+
+    console.log('✨ Advanced particle system initialized');
 });
