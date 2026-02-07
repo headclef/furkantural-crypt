@@ -4,7 +4,7 @@ Eine moderne, mehrsprachige Text-Verschlüsselungs-/Entschlüsselungs-Webanwendu
 
 ![.NET](https://img.shields.io/badge/.NET-8.0-512BD4?style=flat&logo=dotnet)
 ![Lizenz](https://img.shields.io/badge/Lizenz-MIT-green)
-![Version](https://img.shields.io/badge/Version-1.3.2-blue)
+![Version](https://img.shields.io/badge/Version-1.0.0,2-blue)
 
 🌐 **Sprachen**: [Türkçe](README.md) | [English](README.en.md) | [Français](README.fr.md) | [Русский](README.ru.md)
 

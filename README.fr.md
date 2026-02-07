@@ -4,7 +4,7 @@ Une application web moderne et multilingue de chiffrement/déchiffrement de text
 
 ![.NET](https://img.shields.io/badge/.NET-8.0-512BD4?style=flat&logo=dotnet)
 ![Licence](https://img.shields.io/badge/Licence-MIT-green)
-![Version](https://img.shields.io/badge/Version-1.3.2-blue)
+![Version](https://img.shields.io/badge/Version-1.0.0,2-blue)
 
 🌐 **Langues**: [Türkçe](README.md) | [English](README.en.md) | [Deutsch](README.de.md) | [Русский](README.ru.md)
 
